@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src blob: data:; script-src 'sha256-+BeBtQoo/uEwL9tKZRzjFM4CSLyNcRaTAkFfrsYpkC4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src blob: data:; script-src 'sha256-zR0jaedFoZdYVTYQv3Lstv2YdcantrfXT+Lb0WXjdug='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>私人书房</title>
 <link rel="icon" href="data:,">
 <style>:root{color-scheme:light;--paper:#f6f7f4;--bg:#fff;--ink:#1c302f;--mute:#536b68;--line:#dce4e0;--teal:#185b50;--sub:#e7f0eb;--serif:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif;--size:1.125rem}
@@ -207,6 +207,15 @@ article blockquote{margin:1em 0;padding:.2em .85em}
 #topLinks a:hover,.tiny a:hover,.last:hover{text-decoration:underline;text-underline-offset:5px}
 .row .num{font-family:inherit;font-weight:500;font-size:.9375rem;line-height:1.6;width:3.6rem;color:var(--teal)}
 .subHero h1{font-size:clamp(1.65rem,3vw,2.5rem);max-width:78%}
+.hasPdf h1 span{white-space:nowrap}
+.hasPdf p{word-break:keep-all;text-wrap:balance}
+@media(max-width:480px){
+ .hasPdf h1 span{display:block}
+ .hasPdf p{max-width:100%;line-height:1.75}
+ .hasPdf .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .hasPdf #pdf{grid-column:1/-1;grid-row:2}
+ .hasPdf .primary{justify-content:center;text-align:center}
+}
 .tiny a{color:inherit}
 .sheet .tiny{flex-wrap:wrap;letter-spacing:0}
 article h5{font-size:1em;margin:1em 0}
@@ -485,13 +494,13 @@ function catalog(selected){
  const start=recent||(c?list[0]:book('t00-01'))
  const title=c?c.title:info.title
  const eyebrow=c?(!single?'<a href="#">全部课程</a> / ':'')+(c.id==='00'?'学习准备':'专题 '+c.id):text(info.category)
- const meta=c?[c.teacher,c.count+(c.pdf?' 讲':' 册教材'),c.pages?c.pages+' 页':'',list.some(d=>d.guide)?'含总纲':''].filter(Boolean).join('　·　'):info.summary
+ const meta=c?[c.teacher,c.count+(c.pdf?' 讲':' 册教材'),c.pages?c.pages+' 页':'',list.some(d=>d.guide)?'含总纲':''].filter(Boolean).join(c.pdf?' · ':'　·　'):info.summary
  const pdf=!archive&&c?.pdf?'<button id="pdf">下载原版 PDF · '+Math.ceil(c.pdf.bytes/1048576)+' MB</button>':''
  const download=archive?'':'<button id="download">'+(c?'保存本专题':'保存全站离线版')+'</button>'
  const action=recent?'继续阅读':c?'开始阅读':'从头开始'
  document.title=title+' · 私人书房'
- page.innerHTML='<div class="hero'+(c?' subHero':'')+'">'+landscape+
- '<div class="tiny">'+eyebrow+'</div><h1>'+text(title)+'</h1><p>'+text(meta)+'</p>'+
+ page.innerHTML='<div class="hero'+(c?' subHero':'')+(c?.pdf?' hasPdf':'')+'">'+landscape+
+ '<div class="tiny">'+eyebrow+'</div><h1>'+(c?.pdf?text(title).replace(/ ([A-Z]+) ([A-Z]+)$/,' <span>$1 $2</span>'):text(title))+'</h1><p>'+text(meta)+'</p>'+
  '<div class="actions"><a class="primary" href="#'+start.id+(recent?'/resume':'')+'">'+action+'</a>'+pdf+download+'</div></div>'+
  (pdf?'<div id="pdfStatus" class="muted" role="status"></div>':'')+
  '<div id="offlineNote" class="muted" role="status"></div>'+
